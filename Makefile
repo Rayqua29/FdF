@@ -6,7 +6,7 @@
 #    By: rjacq < rjacq@student.42lyon.fr >          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2023/11/08 16:34:04 by rjacq             #+#    #+#              #
-#    Updated: 2024/02/06 10:44:02 by rjacq            ###   ########.fr        #
+#    Updated: 2024/02/08 16:36:27 by rjacq            ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -26,7 +26,10 @@ $(NAME): $(OBJS) $(INCS) ./libft/libft.a ./mlx_linux/libmlx.a
 
 .PHONY: all clean fclean re mlibft mlx
 
-mlibft :
+norm:
+	norminette fdf.c init_vars.c destroy.c utils.c fdf.h ./libft
+
+mlibft:
 	make -C ./libft all bonus
 
 mlx :

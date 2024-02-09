@@ -6,7 +6,7 @@
 /*   By: rjacq < rjacq@student.42lyon.fr >          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/01/25 17:18:18 by rjacq             #+#    #+#             */
-/*   Updated: 2024/02/09 15:20:54 by rjacq            ###   ########.fr       */
+/*   Updated: 2024/02/09 16:19:45 by rjacq            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -120,7 +120,7 @@ static int	**map_xyz(t_vars *vars, char *filename)
 
 int	vars_init(t_vars *vars, char *filename)
 {
-	vars->zoom = 20;
+	vars->zoom = 1;
 	vars->zoom_max = 10000;
 	vars->event = 0;
 	vars->map = map_xyz(vars, filename);

@@ -6,7 +6,7 @@
 /*   By: rjacq < rjacq@student.42lyon.fr >          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/01/25 17:18:18 by rjacq             #+#    #+#             */
-/*   Updated: 2024/02/05 22:38:56 by rjacq            ###   ########.fr       */
+/*   Updated: 2024/02/09 15:20:54 by rjacq            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,7 +41,7 @@ static void	get_map_size(int size[2], char *argv)
 	close(fd);
 }
 
-static int	get_value(int fd, int *map, int size[2], int i)
+static int	get_value(int fd, int *map, t_vars *vars, int i)
 {
 	char	*buf;
 	char	**map_char;
@@ -56,32 +56,36 @@ static int	get_value(int fd, int *map, int size[2], int i)
 	j = -1;
 	while (map_char[++j] && (ft_isdigit(map_char[j][0]) || \
 		(map_char[j][0] == '-' && ft_isdigit(map_char[j][1]))))
-		map[i * size[0] + j] = ft_atoi(map_char[j]);
+	{
+		map[i * vars->size[0] + j] = ft_atoi(map_char[j]);
+		if (2147483600. / fabs((float)ft_atoi(map_char[j])) < vars->zoom_max)
+			vars->zoom_max = 2147483600. / fabs((float)ft_atoi(map_char[j]));
+	}
 	free(buf);
 	free_str_tab(map_char);
-	if (j != size[0])
+	if (j != vars->size[0])
 		return (free(map), (void)close(fd), 1);
 	return (0);
 }
 
-static int	*get_map(char *filename, int size[2])
+static int	*get_map(char *filename, t_vars *vars)
 {
 	int		*map;
 	int		fd;
 	int		i;
 
-	get_map_size(size, filename);
-	if (size[0] * size[1] == 0)
+	get_map_size(vars->size, filename);
+	if (vars->size[0] * vars->size[1] == 0)
 		return (NULL);
 	fd = open(filename, O_RDONLY);
 	if (fd == -1)
 		return (NULL);
-	map = malloc(sizeof (int) * (size[0] * size[1]));
+	map = malloc(sizeof (int) * (vars->size[0] * vars->size[1]));
 	if (!map)
 		return (NULL);
 	i = -1;
-	while (++i < size[1])
-		if (get_value(fd, map, size, i))
+	while (++i < vars->size[1])
+		if (get_value(fd, map, vars, i))
 			return (NULL);
 	close(fd);
 	return (map);
@@ -94,7 +98,7 @@ static int	**map_xyz(t_vars *vars, char *filename)
 	int	**map_vertex;
 
 	i = 0;
-	map = get_map(filename, vars->size);
+	map = get_map(filename, vars);
 	if (!map)
 		return (NULL);
 	map_vertex = malloc(sizeof (int *) * (vars->size[0] * vars->size[1]));
@@ -117,6 +121,7 @@ static int	**map_xyz(t_vars *vars, char *filename)
 int	vars_init(t_vars *vars, char *filename)
 {
 	vars->zoom = 20;
+	vars->zoom_max = 10000;
 	vars->event = 0;
 	vars->map = map_xyz(vars, filename);
 	if (!vars->map)

@@ -6,7 +6,7 @@
 /*   By: rjacq < rjacq@student.42lyon.fr >          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/01/09 15:47:26 by rjacq             #+#    #+#             */
-/*   Updated: 2024/02/08 13:27:53 by rjacq            ###   ########.fr       */
+/*   Updated: 2024/02/09 15:16:33 by rjacq            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,29 +14,29 @@
 
 static void	draw_line(void *img, int *a, int *b)
 {
-	int	xy[2];
-	int	decision;
-	int	d2;
+	int	xycd[4];
 
-	xy[0] = a[0];
-	xy[1] = a[1];
-	decision = abs(b[0] - a[0]) - abs(b[1] - a[1]);
-	while (1)
+	if (a[0] < 0 || a[0] >= 1920 || a[1] < 0 || a[1] >= 1080)
+		return ;
+	xycd[0] = a[0];
+	xycd[1] = a[1];
+	xycd[2] = abs(b[0] - a[0]) - abs(b[1] - a[1]);
+	while (xycd[0] < 1920 && xycd[0] >= 0 && xycd[1] < 1080 && xycd[1] >= 0)
 	{
-		if (xy[0] < 1920 && xy[0] >= 0 && xy[1] < 1080 && xy[1] >= 0)
-			put_pixel(img, xy[0], xy[1], 0x0FFFFFF);
-		if (xy[0] == b[0] && xy[1] == b[1])
+		if (xycd[0] < 1920 && xycd[0] >= 0 && xycd[1] < 1080 && xycd[1] >= 0)
+			put_pixel(img, xycd[0], xycd[1], 0x0FFFFFF);
+		if (xycd[0] == b[0] && xycd[1] == b[1])
 			break ;
-		d2 = decision * 2;
-		if (d2 >= -abs(b[1] - a[1]))
+		xycd[3] = xycd[2] * 2;
+		if (xycd[3] >= -abs(b[1] - a[1]))
 		{
-			decision += -abs(b[1] - a[1]);
-			xy[0] += (a[0] < b[0]) - (a[0] >= b[0]);
+			xycd[2] += -abs(b[1] - a[1]);
+			xycd[0] += (a[0] < b[0]) - (a[0] >= b[0]);
 		}
-		if (d2 <= abs(b[0] - a[0]))
+		if (xycd[3] <= abs(b[0] - a[0]))
 		{
-			decision += abs(b[0] - a[0]);
-			xy[1] += (a[1] < b[1]) - (a[1] >= b[1]);
+			xycd[2] += abs(b[0] - a[0]);
+			xycd[1] += (a[1] < b[1]) - (a[1] >= b[1]);
 		}
 	}
 }
@@ -66,14 +66,15 @@ static void	create_image(t_data *img, t_vars *vars)
 			xyz_to_xy(b, vars->map[i + 1], vars->size, vars->zoom);
 			if (!((a[0] >= 1920 && b[0] >= 1920) || (a[0] < 0 && b[0] < 0) || \
 					(a[1] >= 1080 && b[1] >= 1080) || (a[1] < 0 && b[1] < 0)))
-				draw_line(img, a, b);
+				draw_line(img, (crop(a, b), a), b);
 		}
+		xyz_to_xy(a, vars->map[i], vars->size, vars->zoom);
 		if (i / vars->size[0] < vars->size[1] - 1)
 		{
 			xyz_to_xy(b, vars->map[vars->size[0] + i], vars->size, vars->zoom);
 			if (!((a[0] >= 1920 && b[0] >= 1920) || (a[0] < 0 && b[0] < 0) || \
 				(a[1] >= 1080 && b[1] >= 1080) || (a[1] < 0 && b[1] < 0)))
-				draw_line(img, a, b);
+				draw_line(img, (crop(a, b), a), b);
 		}
 		i++;
 	}
@@ -86,7 +87,8 @@ static int	scroll_zoom(int mouse_button, int x, int y, t_vars *vars)
 	if ((mouse_button == 4 || mouse_button == 5) && vars->event == 0)
 	{
 		vars->event = 1;
-		if (mouse_button == 4 && vars->zoom * 1.2 < 10000)
+		printf("zoom_max = %f\n", vars->zoom_max);
+		if (mouse_button == 4 && vars->zoom * 1.2 < vars->zoom_max)
 			vars->zoom = vars->zoom * 1.2;
 		else if (mouse_button == 5 && vars->zoom / 1.2 >= 1)
 			vars->zoom = vars->zoom / 1.2;

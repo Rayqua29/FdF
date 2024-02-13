@@ -6,7 +6,7 @@
 /*   By: rjacq < rjacq@student.42lyon.fr >          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/01/09 15:47:26 by rjacq             #+#    #+#             */
-/*   Updated: 2024/02/09 15:16:33 by rjacq            ###   ########.fr       */
+/*   Updated: 2024/02/13 15:01:24 by rjacq            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -87,7 +87,6 @@ static int	scroll_zoom(int mouse_button, int x, int y, t_vars *vars)
 	if ((mouse_button == 4 || mouse_button == 5) && vars->event == 0)
 	{
 		vars->event = 1;
-		printf("zoom_max = %f\n", vars->zoom_max);
 		if (mouse_button == 4 && vars->zoom * 1.2 < vars->zoom_max)
 			vars->zoom = vars->zoom * 1.2;
 		else if (mouse_button == 5 && vars->zoom / 1.2 >= 1)
